@@ -3,56 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Oficina Mecânica - Veículos</title>
+  <title>Oficina Mecânica - Parte 2</title>
   <link rel="stylesheet" href="styles/styles.css">
 </head>
 <body>
   <header>
     <h1>Sistema da Oficina Mecânica</h1>
-    <p>Cadastro e listagem de veículos (Parte 1)</p>
+    <p>Controle de Veículos e Clientes (Parte 2 - SQLite &amp; MVC)</p>
   </header>
 
   <main>
+    <!-- Formulário de Cadastro / Edição -->
     <section class="card">
-      <h2>Cadastrar Novo Veículo</h2>
+      <h2 id="titulo-formulario">Cadastrar Novo Veículo</h2>
       <div id="mensagem-erro" class="erro" hidden></div>
+      <div id="mensagem-sucesso" class="sucesso" hidden></div>
 
       <form id="form-veiculo">
-        <div class="campo">
-          <label for="placa">Placa (7 caracteres):</label>
-          <input type="text" id="placa" placeholder="Ex: ABC1D23">
-        </div>
+        <input type="hidden" id="veiculo-id">
 
-        <div class="campo">
-          <label for="modelo">Modelo:</label>
-          <input type="text" id="modelo" placeholder="Ex: Fiat Palio">
-        </div>
+        <div class="grid-form">
+          <div class="campo">
+            <label for="placa">Placa (7 caracteres):</label>
+            <input type="text" id="placa" maxlength="7" placeholder="Ex: ABC1D23">
+          </div>
 
-        <div class="campo">
-          <label for="ano">Ano:</label>
-          <input type="number" id="ano" placeholder="Ex: 2019">
-        </div>
+          <div class="campo">
+            <label for="modelo">Modelo:</label>
+            <input type="text" id="modelo" placeholder="Ex: Fiat Palio">
+          </div>
 
-        <div class="campo">
-          <label for="km">Quilometragem (km):</label>
-          <input type="number" id="km" placeholder="Ex: 55000">
-        </div>
+          <div class="campo">
+            <label for="ano">Ano:</label>
+            <input type="number" id="ano" placeholder="Ex: 2019">
+          </div>
 
-        <div class="campo">
-          <label for="cor">Cor:</label>
-          <select id="cor">
-            <option value="Branco">Branco</option>
-            <option value="Preto">Preto</option>
-            <option value="Prata">Prata</option>
-            <option value="Cinza">Cinza</option>
-            <option value="Vermelho">Vermelho</option>
-            <option value="Azul">Azul</option>
-          </select>
-        </div>
+          <div class="campo">
+            <label for="km">Quilometragem (km):</label>
+            <input type="number" id="km" placeholder="Ex: 55000">
+          </div>
 
-        <div class="campo">
-          <label for="nomeCliente">Nome do Cliente:</label>
-          <input type="text" id="nomeCliente" placeholder="Ex: Maria Oliveira">
+          <div class="campo">
+            <label for="cor">Cor:</label>
+            <select id="cor">
+              <option value="Branco">Branco</option>
+              <option value="Preto">Preto</option>
+              <option value="Prata">Prata</option>
+              <option value="Cinza">Cinza</option>
+              <option value="Vermelho">Vermelho</option>
+              <option value="Azul">Azul</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="cliente_id">Cliente Proprietário:</label>
+            <select id="cliente_id">
+              <option value="">Carregando clientes...</option>
+            </select>
+          </div>
         </div>
 
         <div class="campo-check">
@@ -60,27 +68,52 @@
           <label for="revisaoEmDia">Revisão em dia</label>
         </div>
 
-        <button type="submit">Cadastrar Veículo</button>
+        <div class="botoes-form">
+          <button type="submit" id="btn-salvar">Cadastrar Veículo</button>
+          <button type="button" id="btn-cancelar" class="btn-secundario" hidden>Cancelar Edição</button>
+        </div>
       </form>
     </section>
 
+    <!-- Listagem e Filtros -->
     <section class="card">
-      <h2>Veículos Cadastrados</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Placa</th>
-            <th>Modelo</th>
-            <th>Ano</th>
-            <th>KM</th>
-            <th>Cor</th>
-            <th>Revisão</th>
-            <th>Cliente</th>
-          </tr>
-        </thead>
-        <tbody id="lista-veiculos"></tbody>
-      </table>
+      <div class="cabecalho-lista">
+        <h2>Veículos Cadastrados</h2>
+        <div class="filtros">
+          <select id="filtro-cor">
+            <option value="">Todas as cores</option>
+            <option value="Branco">Branco</option>
+            <option value="Preto">Preto</option>
+            <option value="Prata">Prata</option>
+            <option value="Cinza">Cinza</option>
+            <option value="Vermelho">Vermelho</option>
+            <option value="Azul">Azul</option>
+          </select>
+
+          <select id="filtro-cliente">
+            <option value="">Todos os clientes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tabela-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Placa</th>
+              <th>Modelo</th>
+              <th>Ano</th>
+              <th>KM</th>
+              <th>Cor</th>
+              <th>Revisão</th>
+              <th>Cliente</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="lista-veiculos"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
