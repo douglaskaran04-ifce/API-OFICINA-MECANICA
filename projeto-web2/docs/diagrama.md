@@ -1,9 +1,18 @@
 # Diagrama das entidades
 
-Este diagrama evolui junto com o projeto: na Parte 1 mostra a entidade principal com todos os campos, e nas partes seguintes ganha as demais entidades e os relacionamentos.
+Este diagrama mostra a evolução do modelo de dados na Parte 2: o banco SQLite passa a armazenar os dados de forma persistente e a entidade principal (`VEICULOS`) relaciona-se com a tabela de apoio (`CLIENTES`) por meio de chave estrangeira (`cliente_id`).
 
 ```mermaid
 erDiagram
+    CLIENTES ||--o{ VEICULOS : possui
+    VEICULOS ||--o{ ORDENS_SERVICO : recebe
+
+    CLIENTES {
+        int id
+        string nome
+        string telefone
+    }
+
     VEICULOS {
         int id
         string placa
@@ -12,16 +21,13 @@ erDiagram
         int km
         string cor
         boolean revisaoEmDia
-        string nomeCliente
+        int cliente_id
     }
-    CLIENTES ||--o{ VEICULOS : possui
-    VEICULOS ||--o{ ORDENS_SERVICO : recebe
-    CLIENTES {
-        int id
-    }
+
     ORDENS_SERVICO {
         int id
     }
+
     USUARIOS {
         int id
     }
@@ -29,15 +35,15 @@ erDiagram
 
 ## Como ler
 
-- Cada bloco com `{ }` é uma entidade, e cada linha dentro dele é um campo, com o tipo antes do nome (`int`, `string`, `boolean`).
-- A linha `CLIENTES ||--o{ VEICULOS : possui` significa que **um** cliente possui **vários** veículos.
-- Nesta parte, só a entidade principal (`VEICULOS`) precisa ter os campos detalhados. As outras aparecem apenas com o `id`.
+- Cada bloco com `{ }` representa uma tabela no banco de dados SQLite (`backend/data/oficina.sqlite`), com o tipo antes do nome de cada coluna (`int`, `string`, `boolean`).
+- A linha `CLIENTES ||--o{ VEICULOS : possui` indica um relacionamento de **um para muitos (1:N)**: um cliente cadastrado pode possuir vários veículos na oficina, mas cada veículo pertence a um único cliente (`cliente_id`).
+- As entidades detalhadas nesta etapa são `CLIENTES` e `VEICULOS`. As demais (`ORDENS_SERVICO` e `USUARIOS`) permanecem mapeadas para evolução na Parte 3.
 
-## Entidades planejadas
+## Entidades do sistema
 
-| Entidade | Para que serve | Parte prevista |
-|---|---|---|
-| `veiculos` | Armazena os carros atendidos na oficina mecânica | Parte 1 |
-| `clientes` | Guarda os dados dos proprietários dos veículos | Parte 2 |
-| `ordens_servico` | Registra os consertos, peças e valores de cada atendimento | Parte 2 |
-| `usuarios` | Quem faz login no sistema (mecânicos e atendentes) | Parte 3 |
+| Entidade | Papel no banco | Para que serve | Parte prevista |
+|---|---|---|---|
+| `veiculos` | Recurso principal | Armazena os carros atendidos na oficina mecânica, vinculados ao seu proprietário | Parte 1 e Parte 2 |
+| `clientes` | Tabela de apoio | Guarda os dados dos proprietários dos veículos (`nome` e `telefone`) | Parte 2 |
+| `ordens_servico` | Planejada | Registrará os consertos, peças e valores de cada atendimento | Parte 3 |
+| `usuarios` | Planejada | Controlará o login e as permissões de acesso (mecânicos e atendentes) | Parte 3 |

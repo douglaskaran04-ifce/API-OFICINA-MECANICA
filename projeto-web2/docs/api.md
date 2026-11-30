@@ -1,30 +1,59 @@
 # Endpoints da API
 
-Os exemplos usam o prefixo `/veiculos`. Todas as respostas de erro têm o formato:
+Base URL de desenvolvimento: `http://localhost:3000`
+
+Todas as respostas de erro seguem o padrão JSON:
 
 ```json
 { "erro": "mensagem clara do que deu errado" }
 ```
 
-## Endpoints implementados (Parte 1)
+---
+
+## Endpoints de Clientes (`/clientes`)
+
+Tabela de apoio utilizada para cadastrar proprietários e preencher o campo de seleção (`<select>`) no front-end.
 
 | Método | Caminho | O que faz | Corpo esperado | Status possíveis |
 |---|---|---|---|---|
-| GET | `/veiculos` | Lista os itens (aceita filtros por query string) | nenhum | 200, 400 |
-| GET | `/veiculos/:id` | Devolve um item | nenhum | 200, 400, 404 |
-| POST | `/veiculos` | Cadastra um item | `placa`, `modelo`, `ano`, `km`, `cor`, `revisaoEmDia`, `nomeCliente` | 201, 400, 409 |
-| PUT | `/veiculos/:id` | Substitui o item inteiro | `placa`, `modelo`, `ano`, `km`, `cor`, `revisaoEmDia`, `nomeCliente` | 200, 400, 404, 409 |
-| PATCH | `/veiculos/:id` | Altera só os campos enviados | Um ou mais campos do veículo | 200, 400, 404, 409 |
-| DELETE | `/veiculos/:id` | Remove o item | nenhum | 204, 400, 404 |
+| GET | `/clientes` | Lista todos os clientes ordenados por nome | nenhum | 200 |
+| POST | `/clientes` | Cadastra um novo cliente | `nome`, `telefone` | 201, 400, 409 |
 
-### Filtros de `GET /veiculos`
+### Exemplo de cliente (`GET /clientes`)
+
+```json
+{
+  "id": 1,
+  "nome": "Carlos Silva",
+  "telefone": "(85) 98811-2233"
+}
+```
+
+---
+
+## Endpoints de Veículos (`/veiculos`)
+
+Recurso principal da oficina. As rotas de leitura (`GET`) executam `INNER JOIN` com a tabela `clientes` para devolver o campo `nomeCliente` junto aos dados do veículo.
+
+| Método | Caminho | O que faz | Corpo esperado | Status possíveis |
+|---|---|---|---|---|
+| GET | `/veiculos` | Lista todos os veículos com o nome do cliente (aceita filtros por query string) | nenhum | 200, 400 |
+| GET | `/veiculos/:id` | Busca um veículo específico pelo ID | nenhum | 200, 400, 404 |
+| POST | `/veiculos` | Cadastra um novo veículo vinculado a um `cliente_id` existente | `placa`, `modelo`, `ano`, `km`, `cor`, `revisaoEmDia`, `cliente_id` | 201, 400, 409 |
+| PUT | `/veiculos/:id` | Atualiza todos os dados de um veículo existente | `placa`, `modelo`, `ano`, `km`, `cor`, `revisaoEmDia`, `cliente_id` | 200, 400, 404, 409 |
+| DELETE | `/veiculos/:id` | Remove um veículo do banco de dados | nenhum | 204, 400, 404 |
+
+### Filtros combináveis de `GET /veiculos`
+
+Os parâmetros abaixo podem ser enviados individualmente ou combinados na URL (ex.: `GET /veiculos?cor=Prata&cliente=1&anoMin=2015`):
 
 | Parâmetro | Tipo | Exemplo | O que faz |
 |---|---|---|---|
 | `cor` | texto | `?cor=Prata` | Filtra os veículos pela cor exata (sem diferenciar maiúsculas e minúsculas) |
 | `anoMin` | número | `?anoMin=2018` | Filtra os veículos fabricados a partir do ano informado |
+| `cliente` | número | `?cliente=2` | Filtra os veículos pertencentes ao `cliente_id` informado |
 
-### Exemplo de item
+### Exemplo de veículo (`GET /veiculos/1`)
 
 ```json
 {
@@ -35,17 +64,29 @@ Os exemplos usam o prefixo `/veiculos`. Todas as respostas de erro têm o format
   "km": 85000,
   "cor": "Prata",
   "revisaoEmDia": true,
+  "cliente_id": 1,
   "nomeCliente": "Carlos Silva"
 }
 ```
 
-## Endpoints planejados (Partes 2 e 3)
+### Exemplo de corpo para criação e edição (`POST` e `PUT`)
+
+```json
+{
+  "placa": "HJK4L90",
+  "modelo": "Honda Fit",
+  "ano": 2019,
+  "km": 48000,
+  "cor": "Cinza",
+  "revisaoEmDia": true,
+  "cliente_id": 2
+}
+```
+
+---
+
+## Endpoints planejados (Parte 3)
 
 | Método | Caminho | O que fará | Parte prevista |
 |---|---|---|---|
-| GET | `/clientes` | Lista todos os clientes cadastrados | Parte 2 |
-| POST | `/clientes` | Cadastra um novo cliente | Parte 2 |
-| GET | `/clientes/:id/veiculos` | Lista todos os veículos de um cliente específico | Parte 2 |
-| GET | `/ordens-servico` | Lista todas as ordens de serviço da oficina | Parte 2 |
-| POST | `/veiculos/:id/ordens-servico` | Abre uma nova ordem de serviço para um veículo | Parte 2 |
 | POST | `/login` | Autentica o usuário no sistema | Parte 3 |
