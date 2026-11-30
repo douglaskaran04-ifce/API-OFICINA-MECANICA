@@ -1,91 +1,22 @@
 # Sistema de Oficina Mecânica
 
-## 1. Sobre o projeto
+**Disciplina:** Desenvolvimento Web 2, IFCE campus Maranguape  
+**Tema:** Oficina Mecânica  
+**Equipe:** Equipe 01  
 
-**Tema:** Oficina Mecânica
+## Integrantes
 
-Sistema de gestão para oficinas mecânicas destinado a atendentes e mecânicos, permitindo cadastrar, consultar, filtrar, editar e excluir os veículos atendidos. Cada veículo fica associado ao seu respectivo cliente proprietário, garantindo o controle do histórico básico e do status da revisão periódica.
+| Nome | Responsabilidade principal |
+|---|---|
+| Carlos Jefferson | Banco de dados SQLite (`db.js`, `seed.js`) e Models (`models/`) |
+| Fernando Carvalho | Front-end em modo escuro (`frontend/`) e integração via `fetch` |
+| Douglas Karan | Controllers, Rotas (`controllers/`, `routes/`, `server.js`) e Documentação (`docs/`, `README.md`) |
 
-## 2. Integrantes
+## Sobre o sistema
 
-| Nome | GitHub | Principais responsabilidades |
-|---|---|---|
-| Carlos Jefferson | @cj70034-art | Banco de dados SQLite (`db.js`, `seed.js`) e Models (`models/`) |
-| Fernando Carvalho | @fdecarvalho1 | Front end em modo escuro (`frontend/`) e integração via `fetch` |
-| Douglas Karan | @douglaskaran04-ifce | Controllers, Rotas (`controllers/`, `routes/`, `server.js`) e Documentação |
+Este sistema auxilia no controle diário de uma oficina mecânica, permitindo cadastrar, consultar, filtrar, editar e excluir os veículos atendidos, associando cada carro ao seu respectivo cliente proprietário. Na Parte 2, a aplicação passou a persistir os dados em banco SQLite, adotou a arquitetura em camadas (MVC) e habilitou CORS para comunicação com o front-end servido separadamente.
 
-## 3. Tecnologias
-
-- Node.js e Express
-- SQLite, com `better-sqlite3`
-- `cors`
-- HTML, CSS e JavaScript (front end em modo escuro, executado no Live Server)
-
-## 4. Como executar
-
-### 4.1 Backend
-
-```bash
-cd backend
-npm install
-npm run seed      # popula o banco com dados de exemplo
-npm run dev       # inicia a API em http://localhost:3000
-```
-
-### 4.2 Front end
-
-Abra a pasta do projeto no VS Code, clique com o botão direito em `frontend/index.html` e escolha **Open with Live Server**.
-
-> A API precisa estar rodando para o front end carregar os dados.
-
-## 5. Modelo de dados
-
-### Tabela `clientes`
-
-| Coluna | Tipo | Observações |
-|---|---|---|
-| id | INTEGER | chave primária, autoincremento |
-| nome | TEXT | obrigatório, único |
-| telefone | TEXT | obrigatório |
-
-### Tabela `veiculos`
-
-| Coluna | Tipo | Observações |
-|---|---|---|
-| id | INTEGER | chave primária, autoincremento |
-| placa | TEXT | obrigatório, único (`COLLATE NOCASE`), 7 caracteres |
-| modelo | TEXT | obrigatório |
-| ano | INTEGER | obrigatório, entre 1900 e o ano atual + 1 |
-| km | INTEGER | obrigatório, maior ou igual a 0 |
-| cor | TEXT | obrigatório (`Branco`, `Preto`, `Prata`, `Cinza`, `Vermelho`, `Azul`) |
-| revisaoEmDia | INTEGER | obrigatório (`1` para em dia, `0` para pendente) |
-| cliente_id | INTEGER | chave estrangeira para `clientes`(id) |
-
-**Relação:** Um cliente possui vários veículos (`1:N`).
-
-## 6. Endpoints da API
-
-| Método | Rota | Descrição | Respostas |
-|---|---|---|---|
-| GET | `/veiculos` | Lista os veículos com `INNER JOIN` em `clientes` (aceita filtros) | 200, 400 |
-| GET | `/veiculos/:id` | Busca um veículo específico | 200, 400, 404 |
-| POST | `/veiculos` | Cadastra um novo veículo | 201, 400, 409 |
-| PUT | `/veiculos/:id` | Atualiza todos os dados de um veículo | 200, 400, 404, 409 |
-| DELETE | `/veiculos/:id` | Exclui um veículo | 204, 400, 404 |
-| GET | `/clientes` | Lista a tabela de apoio de clientes | 200 |
-| POST | `/clientes` | Cadastra um novo cliente | 201, 400, 409 |
-
-### Filtros da listagem
-
-| Parâmetro | Exemplo | O que faz |
-|---|---|---|
-| `cor` | `?cor=Prata` | Filtra os veículos pela cor exata (sem diferenciar maiúsculas e minúsculas) |
-| `anoMin` | `?anoMin=2018` | Filtra os veículos fabricados a partir do ano informado |
-| `cliente` | `?cliente=2` | Filtra os veículos pertencentes ao `cliente_id` informado |
-
-Os filtros podem ser combinados: `/veiculos?cor=Preto&cliente=2&anoMin=2018`.
-
-## 7. Estrutura do projeto
+## Estrutura do projeto
 
 ```text
 oficina-parte2/
@@ -94,37 +25,78 @@ oficina-parte2/
 │   ├── api.md
 │   └── diagrama.md
 ├── backend/
-│   ├── data/                  # gerado localmente pelo SQLite (ignorado no Git)
-│   ├── models/
-│   │   ├── cliente-model.js
-│   │   └── veiculo-model.js
-│   ├── controllers/
-│   │   ├── clientes-controller.js
-│   │   └── veiculos-controller.js
-│   ├── routes/
-│   │   ├── clientes-routes.js
-│   │   └── veiculos-routes.js
-│   ├── db.js
-│   ├── seed.js
-│   ├── server.js
+│   ├── data/                  # Gerado localmente pelo SQLite (ignorado no Git)
+│   ├── models/                # Consultas SQL parametrizadas (cliente-model.js, veiculo-model.js)
+│   ├── controllers/           # Validações e respostas HTTP (clientes-controller.js, veiculos-controller.js)
+│   ├── routes/                # Definição das rotas com express.Router
+│   ├── db.js                  # Conexão better-sqlite3, criação das tabelas e foreign_keys = ON
+│   ├── seed.js                # Popula o banco com 5 clientes e 10 veículos iniciais
+│   ├── server.js              # Configuração do Express, CORS e registro dos routers
 │   ├── package.json
 │   └── .gitignore
 └── frontend/
-    ├── index.html
+    ├── index.html             # Interface de cadastro, edição, filtros e listagem
     ├── styles/
-    │   └── styles.css
+    │   └── styles.css         # Estilização em modo escuro
     └── scripts/
-        └── app.js
+        └── app.js             # Consumo da API REST na porta 3000 via fetch
 ```
 
-## 8. Histórico das partes
+## Modelo de dados (Parte 2)
 
-- [x] **Parte 1:** API REST com dados em memória e front end mínimo.
-- [x] **Parte 2:** persistência com SQLite, camadas (MVC), CORS e front end em modo escuro no Live Server.
-- [ ] **Parte 3:** autenticação de usuários (login) e controle de acesso.
+O banco SQLite (`backend/data/oficina.sqlite`) utiliza `PRAGMA foreign_keys = ON` e possui duas tabelas relacionadas:
 
-## 9. Observações
+### 1. `clientes` (Tabela de apoio)
 
-- Como o SQLite não possui tipo `BOOLEAN` nativo, o campo `revisaoEmDia` é armazenado como `INTEGER` (`0` ou `1`) no banco e convertido para `true`/`false` na camada Model antes de ser enviado pela API.
-- Caso seja necessário reiniciar os dados durante os testes, basta parar o servidor, apagar a pasta `backend/data/` e executar `npm run seed` novamente.
-- Para a Parte 3, está planejada a inclusão da entidade `usuarios` (mecânicos e atendentes) com autenticação via `/login` e o módulo de `ordens_servico`.
+| Campo | Tipo | Regras |
+|---|---|---|
+| `id` | inteiro | chave primária (`AUTOINCREMENT`) |
+| `nome` | texto | obrigatório, único (`UNIQUE` — retorna `409` se duplicado) |
+| `telefone` | texto | obrigatório |
+
+### 2. `veiculos` (Recurso principal)
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `id` | inteiro | chave primária (`AUTOINCREMENT`) |
+| `placa` | texto | obrigatório, único (`409`), 7 caracteres |
+| `modelo` | texto | obrigatório |
+| `ano` | inteiro | obrigatório, entre 1900 e o ano atual + 1 |
+| `km` | número | obrigatório, maior ou igual a 0 |
+| `cor` | texto | obrigatório (`Branco`, `Preto`, `Prata`, `Cinza`, `Vermelho`, `Azul`) |
+| `revisaoEmDia` | booleano | obrigatório (`true` ou `false`, armazenado como `1` ou `0` no SQLite) |
+| `cliente_id` | inteiro | obrigatório, chave estrangeira (`FOREIGN KEY`) referenciando `clientes(id)` |
+
+## Como instalar e rodar
+
+### 1. Backend (API REST na porta 3000)
+
+No terminal, acesse a pasta `backend/`, instale as dependências, popule o banco de dados e inicie o servidor:
+
+```bash
+cd backend
+npm install
+npm run seed
+npm run dev
+```
+
+A API ficará disponível em `http://localhost:3000`.
+
+*(Caso queira resetar o banco durante os testes, pare o servidor com `Ctrl + C`, apague a pasta `backend/data` e execute `npm run seed` novamente.)*
+
+### 2. Front-end (Live Server na porta 5500)
+
+1. Abra a pasta raiz do projeto no VS Code.
+2. Clique com o botão direito sobre `frontend/index.html` e selecione **Open with Live Server**.
+3. Acesse o endereço aberto no navegador (geralmente `http://127.0.0.1:5500/frontend/index.html`).
+
+## Documentação
+
+- [Endpoints da API](docs/api.md)
+- [Diagrama das entidades](docs/diagrama.md)
+
+## Andamento do projeto
+
+- [x] Parte 1: API CRUD em memória da entidade principal e página simples
+- [x] Parte 2: banco de dados SQLite, arquitetura MVC, tabela de apoio (`clientes`) e CORS
+- [ ] Parte 3: login e autorização
