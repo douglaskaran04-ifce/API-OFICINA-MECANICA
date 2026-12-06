@@ -1,3 +1,4 @@
+const bcrypt = require('bcrypt');
 const db = require('./db');
 
 const veiculosIniciais = [
@@ -30,3 +31,22 @@ for (const [placa, modelo, ano, km, cor, revisaoEmDia, nomeCliente] of veiculosI
 }
 
 console.log(`${inseridos} veículos inseridos (${veiculosIniciais.length - inseridos} já existiam).`);
+
+const inserirUsuario = db.prepare(
+  'INSERT OR IGNORE INTO usuarios (email, senha_hash, papel) VALUES (?, ?, ?)'
+);
+
+const usuariosIniciais = [
+  ['admin@oficina.com', 'admin123', 'admin'],
+  ['user@oficina.com', 'user123', 'user']
+];
+
+let usuariosInseridos = 0;
+
+for (const [email, senha, papel] of usuariosIniciais) {
+  const senhaHash = bcrypt.hashSync(senha, 10);
+  const info = inserirUsuario.run(email, senhaHash, papel);
+  usuariosInseridos += info.changes;
+}
+
+console.log(`${usuariosInseridos} usuários inseridos (${usuariosIniciais.length - usuariosInseridos} já existiam).`);

@@ -1,15 +1,33 @@
 const express = require('express');
 const cors = require('cors');
+const session = require('express-session');
 
+const authRoutes = require('./routes/auth-routes');
 const veiculosRoutes = require('./routes/veiculos-routes');
 const clientesRoutes = require('./routes/clientes-routes');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5500';
 
-// Habilita CORS para permitir acesso do Live Server (porta 5500)
-app.use(cors());
+// Habilita CORS com cookies para a origem exata do Live Server
+app.use(cors({
+  origin: CORS_ORIGIN,
+  credentials: true
+}));
 app.use(express.json());
+
+// Sessão com cookie configurada antes das rotas
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'segredo-de-desenvolvimento-oficina',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    maxAge: 1000 * 60 * 60 * 2 // 2 horas
+  }
+}));
 
 // Log simples das requisições
 app.use((req, res, next) => {
@@ -19,6 +37,7 @@ app.use((req, res, next) => {
 });
 
 // Registro dos routers
+app.use('/auth', authRoutes);
 app.use('/veiculos', veiculosRoutes);
 app.use('/clientes', clientesRoutes);
 
