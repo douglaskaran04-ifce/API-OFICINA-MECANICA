@@ -15,7 +15,16 @@ header {
   border-bottom: 1px solid #334155;
   color: #f8fafc;
   padding: 20px;
-  text-align: center;
+}
+
+.header-conteudo {
+  max-width: 1020px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 header h1 {
@@ -25,6 +34,74 @@ header h1 {
 header p {
   margin: 0;
   color: #94a3b8;
+}
+
+.barra-sessao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-visitante {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.info-usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  padding: 6px 10px 6px 14px;
+  border-radius: 6px;
+  flex-wrap: wrap;
+}
+
+.info-usuario[hidden],
+.status-visitante[hidden] {
+  display: none;
+}
+
+.usuario-email {
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.badge-papel {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge-user {
+  background-color: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  border: 1px solid #0284c7;
+}
+
+.badge-admin {
+  background-color: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border: 1px solid #d97706;
+}
+
+.btn-sair {
+  background-color: #475569;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.btn-sair:hover {
+  background-color: #dc2626;
 }
 
 main {
@@ -47,6 +124,41 @@ h2 {
   color: #f1f5f9;
 }
 
+h3 {
+  margin-top: 0;
+  margin-bottom: 14px;
+  color: #e2e8f0;
+  font-size: 17px;
+}
+
+.subtitulo-auth {
+  margin-top: -6px;
+  margin-bottom: 16px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.grid-auth {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.painel-auth {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.painel-auth button {
+  margin-top: 4px;
+  align-self: flex-start;
+}
+
 .grid-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -58,6 +170,7 @@ h2 {
   font-weight: 600;
   margin-bottom: 6px;
   color: #cbd5e1;
+  font-size: 14px;
 }
 
 .campo input,
@@ -69,6 +182,10 @@ h2 {
   color: #f8fafc;
   border: 1px solid #475569;
   border-radius: 5px;
+}
+
+.painel-auth .campo input {
+  background-color: #1e293b;
 }
 
 .campo input:focus,
@@ -137,18 +254,18 @@ button:hover {
   background-color: rgba(220, 38, 38, 0.18);
   color: #fca5a5;
   border: 1px solid #ef4444;
-  padding: 10px 12px;
-  border-radius: 5px;
-  margin-bottom: 15px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin-bottom: 18px;
 }
 
 .sucesso {
   background-color: rgba(22, 163, 74, 0.18);
   color: #86efac;
   border: 1px solid #22c55e;
-  padding: 10px 12px;
-  border-radius: 5px;
-  margin-bottom: 15px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin-bottom: 18px;
 }
 
 .cabecalho-lista {
@@ -167,6 +284,7 @@ button:hover {
 .filtros {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .filtros select {
