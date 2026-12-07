@@ -24,7 +24,7 @@ function formatarVeiculo(linha) {
   };
 }
 
-function listar({ cor, anoMin, cliente } = {}) {
+function listar({ cor, anoMin, cliente, placa } = {}) {
   let sql = SELECT_COM_CLIENTE + ' WHERE 1 = 1';
   const params = [];
 
@@ -41,6 +41,11 @@ function listar({ cor, anoMin, cliente } = {}) {
   if (cliente) {
     sql += ' AND v.cliente_id = ?';
     params.push(Number(cliente));
+  }
+
+  if (placa) {
+    sql += ' AND UPPER(v.placa) LIKE UPPER(?)';
+    params.push(`%${placa.trim()}%`);
   }
 
   sql += ' ORDER BY v.id';

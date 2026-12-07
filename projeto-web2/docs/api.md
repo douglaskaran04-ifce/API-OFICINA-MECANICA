@@ -1,4 +1,4 @@
-# Endpoints da API
+# Endpoints da API — Oficina Mecânica
 
 Base URL de desenvolvimento: `http://localhost:3000`  
 CORS configurado para origem exata `http://localhost:5500` com `credentials: true`.
@@ -11,100 +11,109 @@ Todas as respostas de erro seguem o padrão JSON:
 
 ---
 
-## Endpoints de Autenticação (`/auth`)
+## 1. Autenticação (`/auth`)
 
-Controlam cadastro, login, verificação da sessão ativa e logout via cookie `connect.sid` (`HttpOnly`, `SameSite=Lax`).
+Gerencia cadastro, login, verificação da sessão ativa e logout via cookie `connect.sid` (`HttpOnly`, `SameSite=Lax`, `maxAge` 2h).
 
 | Método | Caminho | Acesso | O que faz | Corpo esperado | Status possíveis |
 |---|---|---|---|---|---|
-| POST | `/auth/register` | Público | Cadastra um novo usuário sempre com papel `user` (ignora `papel` enviado) | `email`, `senha` (mín. 6 caracteres) | 201, 400, 409 |
-| POST | `/auth/login` | Público | Autentica o usuário, salva `{ id, email, papel }` na sessão e envia cookie | `email`, `senha` | 200, 400, 401 |
-| GET | `/auth/me` | Logado | Retorna os dados do usuário atualmente autenticado | nenhum | 200, 401 |
+| POST | `/auth/register` | Público | Cadastra usuário (ignora `papel`, nasce sempre `user`, sem `senha_hash`) | `email`, `senha` (mín. 6 chars) | 201, 400, 409 |
+| POST | `/auth/login` | Público | Autentica, salva `{ id, email, papel }` na sessão e envia cookie | `email`, `senha` | 200, 400, 401 |
+| GET | `/auth/me` | Logado | Devolve o usuário atualmente autenticado | nenhum | 200, 401 |
 | POST | `/auth/logout` | Público | Destrói a sessão no servidor e limpa o cookie `connect.sid` | nenhum | 204 |
-
-### Exemplo de resposta de autenticação (`POST /auth/register`, `POST /auth/login`, `GET /auth/me`)
-
-```json
-{
-  "id": 2,
-  "email": "user@oficina.com",
-  "papel": "user"
-}
-```
-
-> O campo `senha_hash` nunca é retornado pela API nem armazenado na sessão.
 
 ---
 
-## Endpoints de Clientes (`/clientes`)
+## 2. Clientes (`/clientes`)
 
-Tabela de apoio utilizada para cadastrar proprietários e preencher o campo de seleção (`<select>`) no front-end.
+CRUD completo de proprietários de veículos.
 
 | Método | Caminho | Acesso | O que faz | Corpo esperado | Status possíveis |
 |---|---|---|---|---|---|
 | GET | `/clientes` | Público | Lista todos os clientes ordenados por nome | nenhum | 200 |
-| POST | `/clientes` | Somente `admin` | Cadastra um novo cliente | `nome`, `telefone` | 201, 400, 401, 403, 409 |
-
-### Exemplo de cliente (`GET /clientes`)
-
-```json
-{
-  "id": 1,
-  "nome": "Carlos Silva",
-  "telefone": "(85) 98811-2233"
-}
-```
+| GET | `/clientes/:id` | Público | Busca um cliente específico pelo ID | nenhum | 200, 400, 404 |
+| POST | `/clientes` | Somente `admin` | Cadastra um novo cliente (`Location` incluído) | `nome`, `telefone`, `email` (opcional) | 201, 400, 401, 403, 409 |
+| PUT | `/clientes/:id` | Somente `admin` | Atualiza os dados de um cliente | `nome`, `telefone`, `email` (opcional) | 200, 400, 401, 403, 404, 409 |
+| DELETE | `/clientes/:id` | Somente `admin` | Remove cliente sem veículos (`409` se possuir veículos vinculados) | nenhum | 204, 400, 401, 403, 404, 409 |
 
 ---
 
-## Endpoints de Veículos (`/veiculos`)
+## 3. Veículos (`/veiculos`)
 
-Recurso principal da oficina. As rotas de leitura (`GET`) executam `INNER JOIN` com a tabela `clientes` para devolver o campo `nomeCliente` junto aos dados do veículo.
+CRUD completo de veículos vinculados a clientes, com consulta do histórico de ordens de serviço.
 
 | Método | Caminho | Acesso | O que faz | Corpo esperado | Status possíveis |
 |---|---|---|---|---|---|
-| GET | `/veiculos` | Público | Lista todos os veículos com o nome do cliente (aceita filtros por query string) | nenhum | 200, 400 |
-| GET | `/veiculos/:id` | Público | Busca um veículo específico pelo ID | nenhum | 200, 400, 404 |
-| POST | `/veiculos` | Logado | Cadastra um novo veículo vinculado a um `cliente_id` existente | `placa`, `modelo`, `ano`, `km`, `cor`, `revisaoEmDia`, `cliente_id` | 201, 400, 401, 409 |
-| PUT | `/veiculos/:id` | Logado | Atualiza todos os dados de um veículo existente | `placa`, `modelo`, `ano`, `km`, `cor`, `revisaoEmDia`, `cliente_id` | 200, 400, 401, 404, 409 |
-| DELETE | `/veiculos/:id` | Somente `admin` | Remove um veículo do banco de dados | nenhum | 204, 400, 401, 403, 404 |
+| GET | `/veiculos` | Público | Lista veículos com `nomeCliente` (filtros: `?cor=`, `?anoMin=`, `?cliente=`, `?placa=`) | nenhum | 200, 400 |
+| GET | `/veiculos/:id` | Público | Busca um veículo pelo ID | nenhum | 200, 400, 404 |
+| GET | `/veiculos/:id/ordens` | Público | Lista todas as ordens de serviço do veículo com peças e total | nenhum | 200, 400, 404 |
+| POST | `/veiculos` | Logado | Cadastra veículo (valida placa `AAA0000`/`AAA0A00`; `Location` incluído) | `placa`, `modelo`, `ano`, `km`, `cor`, `revisaoEmDia`, `cliente_id` | 201, 400, 401, 409 |
+| PUT | `/veiculos/:id` | Logado | Atualiza os dados de um veículo | `placa`, `modelo`, `ano`, `km`, `cor`, `revisaoEmDia`, `cliente_id` | 200, 400, 401, 404, 409 |
+| DELETE | `/veiculos/:id` | Somente `admin` | Remove veículo sem ordens (`409` se possuir ordens vinculadas) | nenhum | 204, 400, 401, 403, 404, 409 |
 
-### Filtros combináveis de `GET /veiculos`
+---
 
-Os parâmetros abaixo podem ser enviados individualmente ou combinados na URL (ex.: `GET /veiculos?cor=Prata&cliente=1&anoMin=2015`):
+## 4. Peças & Estoque (`/pecas`)
 
-| Parâmetro | Tipo | Exemplo | O que faz |
-|---|---|---|---|
-| `cor` | texto | `?cor=Prata` | Filtra os veículos pela cor exata (sem diferenciar maiúsculas e minúsculas) |
-| `anoMin` | número | `?anoMin=2018` | Filtra os veículos fabricados a partir do ano informado |
-| `cliente` | número | `?cliente=2` | Filtra os veículos pertencentes ao `cliente_id` informado |
+CRUD completo do estoque de peças usadas nas ordens de serviço.
 
-### Exemplo de veículo (`GET /veiculos/1`)
+| Método | Caminho | Acesso | O que faz | Corpo esperado | Status possíveis |
+|---|---|---|---|---|---|
+| GET | `/pecas` | Público | Lista peças ordenadas por nome (filtros: `?busca=`, `?emEstoque=true`) | nenhum | 200 |
+| GET | `/pecas/:id` | Público | Busca uma peça pelo ID | nenhum | 200, 400, 404 |
+| POST | `/pecas` | Somente `admin` | Cadastra nova peça (`Location` incluído) | `nome`, `preco`, `estoque` | 201, 400, 401, 403, 409 |
+| PUT | `/pecas/:id` | Somente `admin` | Atualiza nome, preço e estoque da peça | `nome`, `preco`, `estoque` | 200, 400, 401, 403, 404, 409 |
+| DELETE | `/pecas/:id` | Somente `admin` | Remove peça não utilizada (`409` se já vinculada a alguma ordem) | nenhum | 204, 400, 401, 403, 404, 409 |
+
+---
+
+## 5. Ordens de Serviço (`/ordens`)
+
+Controla atendimentos, status (`aberta`, `em_andamento`, `concluida`, `entregue`), uso de peças com abate atômico de estoque e cálculo do total (`maoDeObra + totalPecas`) no servidor.
+
+| Método | Caminho | Acesso | O que faz | Corpo esperado | Status possíveis |
+|---|---|---|---|---|---|
+| GET | `/ordens` | Público | Lista ordens com peças e total calculado (filtros: `?status=`, `?placa=`, `?veiculo_id=`) | nenhum | 200, 400 |
+| GET | `/ordens/:id` | Público | Busca uma ordem específica com peças usadas e totais | nenhum | 200, 400, 404 |
+| POST | `/ordens` | Logado | Abre nova ordem para veículo existente (`Location` incluído) | `veiculo_id`, `descricao`, `maoDeObra` (opt), `status` (opt) | 201, 400, 401 |
+| PUT | `/ordens/:id` | Logado | Atualiza ordem (`409` se status atual já for `entregue`) | `descricao`, `maoDeObra`, `status` | 200, 400, 401, 404, 409 |
+| PATCH | `/ordens/:id/status` | Logado | Altera apenas o status da ordem (`409` se já `entregue`) | `status` | 200, 400, 401, 404, 409 |
+| POST | `/ordens/:id/pecas` | Logado | Lança peça na ordem, abate estoque atomicamente e recalcula total (`409` se sem estoque ou ordem `entregue`) | `peca_id`, `quantidade` | 201, 400, 401, 404, 409 |
+| DELETE | `/ordens/:id` | Somente `admin` | Exclui ordem não entregue e devolve peças ao estoque (`409` se `entregue`) | nenhum | 204, 400, 401, 403, 404, 409 |
+
+### Exemplo de ordem de serviço (`GET /ordens/1`)
 
 ```json
 {
   "id": 1,
-  "placa": "ABC1D23",
-  "modelo": "Fiat Uno",
-  "ano": 2015,
-  "km": 85000,
-  "cor": "Prata",
-  "revisaoEmDia": true,
-  "cliente_id": 1,
-  "nomeCliente": "Carlos Silva"
-}
-```
-
-### Exemplo de corpo para criação e edição (`POST` e `PUT`)
-
-```json
-{
-  "placa": "HJK4L90",
-  "modelo": "Honda Fit",
-  "ano": 2019,
-  "km": 48000,
-  "cor": "Cinza",
-  "revisaoEmDia": true,
-  "cliente_id": 2
+  "veiculo_id": 3,
+  "descricao": "Troca de óleo, filtro e inspeção geral dos freios",
+  "status": "aberta",
+  "maoDeObra": 150,
+  "abertaEm": "2026-12-01T09:00:00.000Z",
+  "fechadaEm": null,
+  "placa": "QWE4R56",
+  "modeloVeiculo": "Volkswagen Gol",
+  "nomeCliente": "João Pereira",
+  "pecasUsadas": [
+    {
+      "id": 1,
+      "peca_id": 1,
+      "nomePeca": "Filtro de Óleo",
+      "quantidade": 1,
+      "precoUnitario": 45,
+      "subtotal": 45
+    },
+    {
+      "id": 2,
+      "peca_id": 2,
+      "nomePeca": "Óleo Motor 5W30 (1L)",
+      "quantidade": 4,
+      "precoUnitario": 52.5,
+      "subtotal": 210
+    }
+  ],
+  "totalPecas": 255,
+  "total": 405
 }
 ```

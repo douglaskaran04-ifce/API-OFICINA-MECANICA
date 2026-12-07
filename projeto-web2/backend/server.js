@@ -5,6 +5,8 @@ const session = require('express-session');
 const authRoutes = require('./routes/auth-routes');
 const veiculosRoutes = require('./routes/veiculos-routes');
 const clientesRoutes = require('./routes/clientes-routes');
+const pecasRoutes = require('./routes/pecas-routes');
+const ordensRoutes = require('./routes/ordens-routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -40,6 +42,8 @@ app.use((req, res, next) => {
 app.use('/auth', authRoutes);
 app.use('/veiculos', veiculosRoutes);
 app.use('/clientes', clientesRoutes);
+app.use('/pecas', pecasRoutes);
+app.use('/ordens', ordensRoutes);
 
 // Rota não encontrada (404)
 app.use((req, res) => {

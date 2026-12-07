@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Oficina Mecânica - Parte 3</title>
+  <title>Oficina Mecânica — Projeto Final</title>
   <link rel="stylesheet" href="styles/styles.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div class="header-conteudo">
       <div>
         <h1>Sistema da Oficina Mecânica</h1>
-        <p>Controle de Veículos e Clientes (Parte 3 - Autenticação e Controle de Acesso)</p>
+        <p>Gestão de Veículos, Ordens de Serviço, Peças e Clientes</p>
       </div>
 
       <div id="barra-sessao" class="barra-sessao">
@@ -26,17 +26,16 @@
   </header>
 
   <main>
-    <!-- Mensagens globais (sempre visíveis independentemente do papel) -->
+    <!-- Mensagens globais (sempre visíveis independentemente do papel ou aba) -->
     <div id="mensagem-erro" class="erro" hidden></div>
     <div id="mensagem-sucesso" class="sucesso" hidden></div>
 
     <!-- Autenticação: Login e Cadastro (visível apenas quando não logado) -->
     <section id="secao-auth" class="card">
       <h2>Acesso ao Sistema</h2>
-      <p class="subtitulo-auth">Entre com sua conta para cadastrar ou editar veículos, ou crie uma nova conta de usuário.</p>
+      <p class="subtitulo-auth">Entre com sua conta para cadastrar ou editar veículos e ordens de serviço, ou crie uma nova conta de usuário.</p>
 
       <div class="grid-auth">
-        <!-- Formulário de Login -->
         <form id="form-login" class="painel-auth" novalidate>
           <h3>Entrar</h3>
           <div class="campo">
@@ -50,7 +49,6 @@
           <button type="submit" id="btn-login">Entrar</button>
         </form>
 
-        <!-- Formulário de Cadastro -->
         <form id="form-cadastro" class="painel-auth" novalidate>
           <h3>Criar Conta</h3>
           <div class="campo">
@@ -66,37 +64,82 @@
       </div>
     </section>
 
-    <!-- Formulário de Cadastro / Edição de Veículo (visível apenas para usuário logado) -->
-    <section id="secao-formulario" class="card" hidden>
-      <h2 id="titulo-formulario">Cadastrar Novo Veículo</h2>
+    <!-- Navegação por Abas -->
+    <nav class="abas-navegacao" aria-label="Módulos da oficina">
+      <button type="button" class="aba-btn ativa" data-aba="veiculos">Veículos</button>
+      <button type="button" class="aba-btn" data-aba="ordens">Ordens de Serviço</button>
+      <button type="button" class="aba-btn" data-aba="pecas">Peças &amp; Estoque</button>
+      <button type="button" class="aba-btn" data-aba="clientes">Clientes</button>
+    </nav>
 
-      <form id="form-veiculo">
-        <input type="hidden" id="veiculo-id">
+    <!-- ==================== ABA 1: VEÍCULOS ==================== -->
+    <div id="aba-veiculos" class="conteudo-aba">
+      <section id="secao-formulario" class="card" hidden>
+        <h2 id="titulo-formulario">Cadastrar Novo Veículo</h2>
 
-        <div class="grid-form">
-          <div class="campo">
-            <label for="placa">Placa (7 caracteres):</label>
-            <input type="text" id="placa" maxlength="7" placeholder="Ex: ABC1D23">
+        <form id="form-veiculo" novalidate>
+          <input type="hidden" id="veiculo-id">
+
+          <div class="grid-form">
+            <div class="campo">
+              <label for="placa">Placa (ex: ABC1D23):</label>
+              <input type="text" id="placa" maxlength="7" placeholder="Ex: ABC1D23">
+            </div>
+
+            <div class="campo">
+              <label for="modelo">Modelo:</label>
+              <input type="text" id="modelo" placeholder="Ex: Fiat Palio">
+            </div>
+
+            <div class="campo">
+              <label for="ano">Ano:</label>
+              <input type="number" id="ano" placeholder="Ex: 2019">
+            </div>
+
+            <div class="campo">
+              <label for="km">Quilometragem (km):</label>
+              <input type="number" id="km" placeholder="Ex: 55000">
+            </div>
+
+            <div class="campo">
+              <label for="cor">Cor:</label>
+              <select id="cor">
+                <option value="Branco">Branco</option>
+                <option value="Preto">Preto</option>
+                <option value="Prata">Prata</option>
+                <option value="Cinza">Cinza</option>
+                <option value="Vermelho">Vermelho</option>
+                <option value="Azul">Azul</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="cliente_id">Cliente Proprietário:</label>
+              <select id="cliente_id">
+                <option value="">Carregando clientes...</option>
+              </select>
+            </div>
           </div>
 
-          <div class="campo">
-            <label for="modelo">Modelo:</label>
-            <input type="text" id="modelo" placeholder="Ex: Fiat Palio">
+          <div class="campo-check">
+            <input type="checkbox" id="revisaoEmDia" checked>
+            <label for="revisaoEmDia">Revisão em dia</label>
           </div>
 
-          <div class="campo">
-            <label for="ano">Ano:</label>
-            <input type="number" id="ano" placeholder="Ex: 2019">
+          <div class="botoes-form">
+            <button type="submit" id="btn-salvar">Cadastrar Veículo</button>
+            <button type="button" id="btn-cancelar" class="btn-secundario" hidden>Cancelar Edição</button>
           </div>
+        </form>
+      </section>
 
-          <div class="campo">
-            <label for="km">Quilometragem (km):</label>
-            <input type="number" id="km" placeholder="Ex: 55000">
-          </div>
-
-          <div class="campo">
-            <label for="cor">Cor:</label>
-            <select id="cor">
+      <section class="card">
+        <div class="cabecalho-lista">
+          <h2>Veículos Cadastrados</h2>
+          <div class="filtros">
+            <input type="text" id="filtro-placa-veiculo" placeholder="Filtrar por placa...">
+            <select id="filtro-cor">
+              <option value="">Todas as cores</option>
               <option value="Branco">Branco</option>
               <option value="Preto">Preto</option>
               <option value="Prata">Prata</option>
@@ -104,68 +147,242 @@
               <option value="Vermelho">Vermelho</option>
               <option value="Azul">Azul</option>
             </select>
-          </div>
-
-          <div class="campo">
-            <label for="cliente_id">Cliente Proprietário:</label>
-            <select id="cliente_id">
-              <option value="">Carregando clientes...</option>
+            <select id="filtro-cliente">
+              <option value="">Todos os clientes</option>
             </select>
           </div>
         </div>
 
-        <div class="campo-check">
-          <input type="checkbox" id="revisaoEmDia" checked>
-          <label for="revisaoEmDia">Revisão em dia</label>
+        <div class="tabela-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Placa</th>
+                <th>Modelo</th>
+                <th>Ano</th>
+                <th>KM</th>
+                <th>Cor</th>
+                <th>Revisão</th>
+                <th>Cliente</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-veiculos"></tbody>
+          </table>
         </div>
+      </section>
+    </div>
 
-        <div class="botoes-form">
-          <button type="submit" id="btn-salvar">Cadastrar Veículo</button>
-          <button type="button" id="btn-cancelar" class="btn-secundario" hidden>Cancelar Edição</button>
-        </div>
-      </form>
-    </section>
+    <!-- ==================== ABA 2: ORDENS DE SERVIÇO ==================== -->
+    <div id="aba-ordens" class="conteudo-aba" hidden>
+      <div id="secao-form-ordem" class="grid-auth" hidden>
+        <section class="card">
+          <h2 id="titulo-form-ordem">Abrir Nova Ordem de Serviço</h2>
+          <form id="form-ordem" novalidate>
+            <input type="hidden" id="ordem-id">
+            <div class="grid-form">
+              <div class="campo">
+                <label for="ordem-veiculo-id">Veículo:</label>
+                <select id="ordem-veiculo-id">
+                  <option value="">Selecione um veículo</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="ordem-mao-de-obra">Mão de Obra (R$):</label>
+                <input type="number" step="0.01" id="ordem-mao-de-obra" placeholder="Ex: 150.00" value="0">
+              </div>
+              <div class="campo">
+                <label for="ordem-status">Status:</label>
+                <select id="ordem-status">
+                  <option value="aberta">Aberta</option>
+                  <option value="em_andamento">Em andamento</option>
+                  <option value="concluida">Concluída</option>
+                  <option value="entregue">Entregue</option>
+                </select>
+              </div>
+            </div>
+            <div class="campo campo-espacado">
+              <label for="ordem-descricao">Descrição do Serviço:</label>
+              <input type="text" id="ordem-descricao" placeholder="Ex: Troca de óleo e revisão de freios">
+            </div>
+            <div class="botoes-form">
+              <button type="submit" id="btn-salvar-ordem">Abrir Ordem</button>
+              <button type="button" id="btn-cancelar-ordem" class="btn-secundario" hidden>Cancelar Edição</button>
+            </div>
+          </form>
+        </section>
 
-    <!-- Listagem e Filtros (visível para qualquer pessoa) -->
-    <section class="card">
-      <div class="cabecalho-lista">
-        <h2>Veículos Cadastrados</h2>
-        <div class="filtros">
-          <select id="filtro-cor">
-            <option value="">Todas as cores</option>
-            <option value="Branco">Branco</option>
-            <option value="Preto">Preto</option>
-            <option value="Prata">Prata</option>
-            <option value="Cinza">Cinza</option>
-            <option value="Vermelho">Vermelho</option>
-            <option value="Azul">Azul</option>
-          </select>
-
-          <select id="filtro-cliente">
-            <option value="">Todos os clientes</option>
-          </select>
-        </div>
+        <section class="card">
+          <h2>Adicionar Peça a uma Ordem</h2>
+          <p class="subtitulo-auth">Abate automaticamente o estoque e recalcula o total no servidor.</p>
+          <form id="form-ordem-peca" novalidate>
+            <div class="campo campo-espacado">
+              <label for="ordem-peca-ordem-id">Ordem de Serviço:</label>
+              <select id="ordem-peca-ordem-id">
+                <option value="">Selecione uma ordem</option>
+              </select>
+            </div>
+            <div class="campo campo-espacado">
+              <label for="ordem-peca-peca-id">Peça:</label>
+              <select id="ordem-peca-peca-id">
+                <option value="">Selecione uma peça</option>
+              </select>
+            </div>
+            <div class="campo campo-espacado">
+              <label for="ordem-peca-qtd">Quantidade:</label>
+              <input type="number" id="ordem-peca-qtd" min="1" value="1">
+            </div>
+            <button type="submit">Lançar Peça na Ordem</button>
+          </form>
+        </section>
       </div>
 
-      <div class="tabela-container">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Placa</th>
-              <th>Modelo</th>
-              <th>Ano</th>
-              <th>KM</th>
-              <th>Cor</th>
-              <th>Revisão</th>
-              <th>Cliente</th>
-              <th id="th-acoes" hidden>Ações</th>
-            </tr>
-          </thead>
-          <tbody id="lista-veiculos"></tbody>
-        </table>
-      </div>
-    </section>
+      <section class="card">
+        <div class="cabecalho-lista">
+          <div>
+            <h2>Ordens de Serviço</h2>
+            <div id="banner-filtro-veiculo" class="chip-filtro" hidden>
+              <span id="texto-filtro-veiculo"></span>
+              <button type="button" id="btn-limpar-filtro-veiculo" class="btn-chip">Limpar</button>
+            </div>
+          </div>
+          <div class="filtros">
+            <input type="text" id="filtro-ordem-placa" placeholder="Filtrar por placa...">
+            <select id="filtro-ordem-status">
+              <option value="">Todos os status</option>
+              <option value="aberta">Aberta</option>
+              <option value="em_andamento">Em andamento</option>
+              <option value="concluida">Concluída</option>
+              <option value="entregue">Entregue</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tabela-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Veículo</th>
+                <th>Cliente</th>
+                <th>Descrição</th>
+                <th>Status</th>
+                <th>Peças Usadas</th>
+                <th>Mão de Obra</th>
+                <th>Total</th>
+                <th id="th-acoes-ordens" hidden>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-ordens"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== ABA 3: PEÇAS & ESTOQUE ==================== -->
+    <div id="aba-pecas" class="conteudo-aba" hidden>
+      <section id="secao-form-peca" class="card" hidden>
+        <h2 id="titulo-form-peca">Cadastrar Nova Peça (Admin)</h2>
+        <form id="form-peca" novalidate>
+          <input type="hidden" id="peca-id">
+          <div class="grid-form">
+            <div class="campo">
+              <label for="peca-nome">Nome da Peça:</label>
+              <input type="text" id="peca-nome" placeholder="Ex: Filtro de Ar">
+            </div>
+            <div class="campo">
+              <label for="peca-preco">Preço Unitário (R$):</label>
+              <input type="number" step="0.01" id="peca-preco" placeholder="Ex: 65.00">
+            </div>
+            <div class="campo">
+              <label for="peca-estoque">Quantidade em Estoque:</label>
+              <input type="number" id="peca-estoque" placeholder="Ex: 15">
+            </div>
+          </div>
+          <div class="botoes-form botoes-espacados">
+            <button type="submit" id="btn-salvar-peca">Cadastrar Peça</button>
+            <button type="button" id="btn-cancelar-peca" class="btn-secundario" hidden>Cancelar Edição</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="cabecalho-lista">
+          <h2>Peças em Estoque</h2>
+          <div class="filtros">
+            <input type="text" id="filtro-peca-busca" placeholder="Buscar peça por nome...">
+            <label class="filtro-check">
+              <input type="checkbox" id="filtro-peca-estoque"> Somente em estoque
+            </label>
+          </div>
+        </div>
+
+        <div class="tabela-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Preço Unitário</th>
+                <th>Estoque</th>
+                <th id="th-acoes-pecas" hidden>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-pecas"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== ABA 4: CLIENTES ==================== -->
+    <div id="aba-clientes" class="conteudo-aba" hidden>
+      <section id="secao-form-cliente" class="card" hidden>
+        <h2 id="titulo-form-cliente">Cadastrar Novo Cliente (Admin)</h2>
+        <form id="form-cliente" novalidate>
+          <input type="hidden" id="cliente-edit-id">
+          <div class="grid-form">
+            <div class="campo">
+              <label for="cliente-nome">Nome Completo:</label>
+              <input type="text" id="cliente-nome" placeholder="Ex: Lucas Mendes">
+            </div>
+            <div class="campo">
+              <label for="cliente-telefone">Telefone:</label>
+              <input type="text" id="cliente-telefone" placeholder="Ex: (85) 99123-4567">
+            </div>
+            <div class="campo">
+              <label for="cliente-email">E-mail:</label>
+              <input type="email" id="cliente-email" placeholder="Ex: lucas@email.com">
+            </div>
+          </div>
+          <div class="botoes-form botoes-espacados">
+            <button type="submit" id="btn-salvar-cliente">Cadastrar Cliente</button>
+            <button type="button" id="btn-cancelar-cliente" class="btn-secundario" hidden>Cancelar Edição</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="cabecalho-lista">
+          <h2>Clientes Cadastrados</h2>
+        </div>
+
+        <div class="tabela-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>E-mail</th>
+                <th id="th-acoes-clientes" hidden>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-clientes"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script src="scripts/app.js"></script>
