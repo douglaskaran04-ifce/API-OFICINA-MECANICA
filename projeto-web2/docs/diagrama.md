@@ -1,15 +1,19 @@
-# Diagrama das entidades
+# Diagrama das entidades — Oficina Mecânica
 
-Este diagrama mostra o modelo de dados atualizado na Parte 3: além das tabelas `CLIENTES` e `VEICULOS` (relacionadas por `cliente_id`), o banco SQLite passa a contar com a tabela `USUARIOS` para autenticação com `bcrypt` e controle de acesso por papel (`user` e `admin`).
+Este diagrama representa o modelo de dados completo do Projeto Final no SQLite (`backend/data/oficina.sqlite`), com **5 entidades de domínio** (`CLIENTES`, `VEICULOS`, `ORDENS`, `PECAS` e `PECAS_USADAS`) e a tabela de autenticação **`USUARIOS`**.
 
 ```mermaid
 erDiagram
     CLIENTES ||--o{ VEICULOS : possui
+    VEICULOS ||--o{ ORDENS : recebe
+    ORDENS ||--o{ PECAS_USADAS : consome
+    PECAS ||--o{ PECAS_USADAS : utilizada_em
 
     CLIENTES {
         int id PK
         string nome UK
         string telefone
+        string email
     }
 
     VEICULOS {
@@ -23,6 +27,31 @@ erDiagram
         int cliente_id FK
     }
 
+    ORDENS {
+        int id PK
+        int veiculo_id FK
+        string descricao
+        string status
+        real maoDeObra
+        string abertaEm
+        string fechadaEm
+    }
+
+    PECAS {
+        int id PK
+        string nome UK
+        real preco
+        int estoque
+    }
+
+    PECAS_USADAS {
+        int id PK
+        int ordem_id FK
+        int peca_id FK
+        int quantidade
+        real precoUnitario
+    }
+
     USUARIOS {
         int id PK
         string email UK
@@ -31,16 +60,9 @@ erDiagram
     }
 ```
 
-## Como ler
+## Relacionamentos principais
 
-- Cada bloco com `{ }` representa uma tabela no banco de dados SQLite (`backend/data/oficina.sqlite`), com o tipo antes do nome de cada coluna (`int`, `string`, `boolean`).
-- A linha `CLIENTES ||--o{ VEICULOS : possui` indica um relacionamento de **um para muitos (1:N)**: um cliente cadastrado pode possuir vários veículos na oficina, mas cada veículo pertence a um único cliente (`cliente_id`).
-- A tabela `USUARIOS` armazena o `email` único sem diferenciação de maiúsculas/minúsculas (`COLLATE NOCASE`), a senha exclusivamente como hash `bcrypt` (`senha_hash`) e o `papel` restrito por `CHECK (papel IN ('user', 'admin'))` com padrão `'user'`.
-
-## Entidades do sistema
-
-| Entidade | Papel no banco | Para que serve | Implementação |
-|---|---|---|---|
-| `veiculos` | Recurso principal | Armazena os carros atendidos na oficina mecânica, vinculados ao seu proprietário | Partes 1, 2 e 3 |
-| `clientes` | Tabela de apoio | Guarda os dados dos proprietários dos veículos (`nome` e `telefone`) | Partes 2 e 3 |
-| `usuarios` | Autenticação e acesso | Armazena contas de acesso (`email`, `senha_hash` e `papel`: `user` ou `admin`) | Parte 3 |
+- **`CLIENTES` 1:N `VEICULOS`:** um cliente pode possuir vários veículos, mas cada veículo pertence a um único cliente (`cliente_id`). Excluir um cliente com veículos é bloqueado com `409`.
+- **`VEICULOS` 1:N `ORDENS`:** um veículo pode receber várias ordens de serviço ao longo do tempo (`veiculo_id`). A rota `GET /veiculos/:id/ordens` devolve todo o histórico do veículo.
+- **`ORDENS` N:N `PECAS` (via `PECAS_USADAS`):** cada ordem pode consumir várias peças com quantidades próprias. Ao lançar uma peça em uma ordem, o servidor executa uma transação atômica que valida e abate o estoque em `PECAS` (`409` se insuficiente) e grava `precoUnitario` no instante do uso.
+- **`USUARIOS`:** armazena contas com e-mail único (`COLLATE NOCASE`), senha apenas como hash `bcrypt` (`senha_hash`) e `papel` restrito por `CHECK (papel IN ('user', 'admin'))`.

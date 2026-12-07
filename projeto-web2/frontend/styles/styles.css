@@ -18,7 +18,7 @@ header {
 }
 
 .header-conteudo {
-  max-width: 1020px;
+  max-width: 1120px;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
@@ -62,9 +62,8 @@ header p {
   flex-wrap: wrap;
 }
 
-.info-usuario[hidden],
-.status-visitante[hidden] {
-  display: none;
+[hidden] {
+  display: none !important;
 }
 
 .usuario-email {
@@ -73,13 +72,16 @@ header p {
   font-weight: 600;
 }
 
-.badge-papel {
-  padding: 3px 8px;
+.badge-papel,
+.badge-status {
+  padding: 3px 9px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .badge-user {
@@ -94,6 +96,30 @@ header p {
   border: 1px solid #d97706;
 }
 
+.status-aberta {
+  background-color: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border: 1px solid #0284c7;
+}
+
+.status-em_andamento {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border: 1px solid #d97706;
+}
+
+.status-concluida {
+  background-color: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+  border: 1px solid #16a34a;
+}
+
+.status-entregue {
+  background-color: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+  border: 1px solid #64748b;
+}
+
 .btn-sair {
   background-color: #475569;
   padding: 6px 12px;
@@ -105,9 +131,38 @@ header p {
 }
 
 main {
-  max-width: 1020px;
+  max-width: 1120px;
   margin: 24px auto;
   padding: 0 16px;
+}
+
+/* Abas de navegação */
+.abas-navegacao {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 12px;
+}
+
+.aba-btn {
+  background-color: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 10px 18px;
+  border-radius: 6px;
+}
+
+.aba-btn:hover {
+  background-color: #334155;
+  color: #f8fafc;
+}
+
+.aba-btn.ativa {
+  background-color: #0284c7;
+  color: #ffffff;
+  border-color: #38bdf8;
 }
 
 .card {
@@ -140,7 +195,7 @@ h3 {
 
 .grid-auth {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 18px;
 }
 
@@ -161,8 +216,12 @@ h3 {
 
 .grid-form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 14px;
+}
+
+.campo-espacado {
+  margin-top: 12px;
 }
 
 .campo label {
@@ -175,7 +234,8 @@ h3 {
 
 .campo input,
 .campo select,
-.filtros select {
+.filtros select,
+.filtros input[type="text"] {
   width: 100%;
   padding: 9px 10px;
   background-color: #0f172a;
@@ -190,7 +250,8 @@ h3 {
 
 .campo input:focus,
 .campo select:focus,
-.filtros select:focus {
+.filtros select:focus,
+.filtros input[type="text"]:focus {
   outline: none;
   border-color: #38bdf8;
 }
@@ -202,9 +263,23 @@ h3 {
   gap: 8px;
 }
 
+.filtro-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
 .botoes-form {
   display: flex;
   gap: 10px;
+  margin-top: 12px;
+}
+
+.botoes-espacados {
+  margin-top: 16px;
 }
 
 button {
@@ -228,6 +303,16 @@ button:hover {
 
 .btn-secundario:hover {
   background-color: #64748b;
+}
+
+.btn-ordens {
+  background-color: #0f766e;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.btn-ordens:hover {
+  background-color: #115e59;
 }
 
 .btn-editar {
@@ -281,15 +366,37 @@ button:hover {
   margin-bottom: 0;
 }
 
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.15);
+  border: 1px solid #0284c7;
+  color: #7dd3fc;
+  font-size: 13px;
+}
+
+.btn-chip {
+  background-color: #0284c7;
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+
 .filtros {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
-.filtros select {
+.filtros select,
+.filtros input[type="text"] {
   width: auto;
-  min-width: 170px;
+  min-width: 165px;
 }
 
 .tabela-container {
@@ -305,11 +412,13 @@ th, td {
   border-bottom: 1px solid #334155;
   padding: 10px;
   text-align: left;
+  vertical-align: top;
 }
 
 th {
   background-color: #0f172a;
   color: #94a3b8;
+  white-space: nowrap;
 }
 
 tr:hover {
@@ -319,4 +428,28 @@ tr:hover {
 .acoes {
   display: flex;
   gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lista-pecas-ordem {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.sem-pecas {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.valor-total {
+  font-weight: 700;
+  color: #86efac;
+  white-space: nowrap;
+}
+
+.estoque-baixo {
+  color: #fca5a5;
+  font-weight: 700;
 }

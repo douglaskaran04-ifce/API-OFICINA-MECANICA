@@ -1,7 +1,10 @@
 const VeiculoModel = require('../models/veiculo-model');
 const ClienteModel = require('../models/cliente-model');
+const OrdemModel = require('../models/ordem-model');
 
 const CORES_PERMITIDAS = ['Branco', 'Preto', 'Prata', 'Cinza', 'Vermelho', 'Azul'];
+// Aceita padrão antigo (AAA0000) e Mercosul (AAA0A00)
+const PLACA_REGEX = /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/;
 
 function lerId(req) {
   const id = Number(req.params.id);
@@ -12,6 +15,7 @@ function validarVeiculo(dados) {
   const anoAtual = new Date().getFullYear();
 
   if (
+    !dados ||
     !dados.placa ||
     !dados.modelo ||
     dados.ano === undefined ||
@@ -23,8 +27,8 @@ function validarVeiculo(dados) {
     return 'Todos os campos (placa, modelo, ano, km, cor, revisaoEmDia, cliente_id) são obrigatórios.';
   }
 
-  if (typeof dados.placa !== 'string' || dados.placa.trim().length !== 7) {
-    return 'A placa deve conter exatamente 7 caracteres (ex: ABC1D23).';
+  if (typeof dados.placa !== 'string' || !PLACA_REGEX.test(dados.placa.trim().toUpperCase())) {
+    return 'A placa deve seguir o formato válido de 7 caracteres (ex: ABC1D23 ou ABC1234).';
   }
 
   if (typeof dados.modelo !== 'string' || dados.modelo.trim() === '') {
@@ -60,7 +64,7 @@ function validarVeiculo(dados) {
 }
 
 function listarVeiculos(req, res) {
-  const { cor, anoMin, cliente } = req.query;
+  const { cor, anoMin, cliente, placa } = req.query;
 
   if (anoMin !== undefined && anoMin !== '' && Number.isNaN(Number(anoMin))) {
     return res.status(400).json({ erro: 'O parâmetro anoMin deve ser um número válido.' });
@@ -70,7 +74,7 @@ function listarVeiculos(req, res) {
     return res.status(400).json({ erro: 'O parâmetro cliente deve ser um ID válido.' });
   }
 
-  const veiculos = VeiculoModel.listar({ cor, anoMin, cliente });
+  const veiculos = VeiculoModel.listar({ cor, anoMin, cliente, placa });
   return res.status(200).json(veiculos);
 }
 
@@ -86,6 +90,21 @@ function buscarVeiculo(req, res) {
   }
 
   return res.status(200).json(veiculo);
+}
+
+function listarOrdensDoVeiculo(req, res) {
+  const id = lerId(req);
+  if (id === null) {
+    return res.status(400).json({ erro: 'ID inválido.' });
+  }
+
+  const veiculo = VeiculoModel.buscarPorId(id);
+  if (!veiculo) {
+    return res.status(404).json({ erro: 'Veículo não encontrado.' });
+  }
+
+  const ordens = OrdemModel.listarPorVeiculo(id);
+  return res.status(200).json(ordens);
 }
 
 function criarVeiculo(req, res) {
@@ -155,17 +174,27 @@ function deletarVeiculo(req, res) {
     return res.status(400).json({ erro: 'ID inválido.' });
   }
 
-  const removido = VeiculoModel.deletar(id);
-  if (!removido) {
-    return res.status(404).json({ erro: 'Veículo não encontrado.' });
-  }
+  try {
+    const removido = VeiculoModel.deletar(id);
+    if (!removido) {
+      return res.status(404).json({ erro: 'Veículo não encontrado.' });
+    }
 
-  return res.status(204).send();
+    return res.status(204).send();
+  } catch (err) {
+    if (err.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
+      return res
+        .status(409)
+        .json({ erro: 'Não é possível excluir um veículo que possui ordens de serviço vinculadas.' });
+    }
+    throw err;
+  }
 }
 
 module.exports = {
   listarVeiculos,
   buscarVeiculo,
+  listarOrdensDoVeiculo,
   criarVeiculo,
   atualizarVeiculo,
   deletarVeiculo
