@@ -3,21 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Oficina Mecânica - Parte 2</title>
+  <title>Oficina Mecânica - Parte 3</title>
   <link rel="stylesheet" href="styles/styles.css">
 </head>
 <body>
   <header>
-    <h1>Sistema da Oficina Mecânica</h1>
-    <p>Controle de Veículos e Clientes (Parte 2 - SQLite &amp; MVC)</p>
+    <div class="header-conteudo">
+      <div>
+        <h1>Sistema da Oficina Mecânica</h1>
+        <p>Controle de Veículos e Clientes (Parte 3 - Autenticação e Controle de Acesso)</p>
+      </div>
+
+      <div id="barra-sessao" class="barra-sessao">
+        <span id="status-visitante" class="status-visitante">Visitante (somente leitura)</span>
+        <div id="info-usuario" class="info-usuario" hidden>
+          <span id="usuario-email" class="usuario-email"></span>
+          <span id="usuario-papel" class="badge-papel"></span>
+          <button type="button" id="btn-sair" class="btn-sair">Sair</button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <main>
-    <!-- Formulário de Cadastro / Edição -->
-    <section class="card">
+    <!-- Mensagens globais (sempre visíveis independentemente do papel) -->
+    <div id="mensagem-erro" class="erro" hidden></div>
+    <div id="mensagem-sucesso" class="sucesso" hidden></div>
+
+    <!-- Autenticação: Login e Cadastro (visível apenas quando não logado) -->
+    <section id="secao-auth" class="card">
+      <h2>Acesso ao Sistema</h2>
+      <p class="subtitulo-auth">Entre com sua conta para cadastrar ou editar veículos, ou crie uma nova conta de usuário.</p>
+
+      <div class="grid-auth">
+        <!-- Formulário de Login -->
+        <form id="form-login" class="painel-auth" novalidate>
+          <h3>Entrar</h3>
+          <div class="campo">
+            <label for="login-email">E-mail:</label>
+            <input type="email" id="login-email" placeholder="Ex: user@oficina.com" autocomplete="username">
+          </div>
+          <div class="campo">
+            <label for="login-senha">Senha:</label>
+            <input type="password" id="login-senha" placeholder="Sua senha" autocomplete="current-password">
+          </div>
+          <button type="submit" id="btn-login">Entrar</button>
+        </form>
+
+        <!-- Formulário de Cadastro -->
+        <form id="form-cadastro" class="painel-auth" novalidate>
+          <h3>Criar Conta</h3>
+          <div class="campo">
+            <label for="cadastro-email">E-mail:</label>
+            <input type="email" id="cadastro-email" placeholder="Ex: novo@oficina.com" autocomplete="email">
+          </div>
+          <div class="campo">
+            <label for="cadastro-senha">Senha (mínimo 6 caracteres):</label>
+            <input type="password" id="cadastro-senha" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+          </div>
+          <button type="submit" id="btn-cadastro" class="btn-secundario">Cadastrar Usuário</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Formulário de Cadastro / Edição de Veículo (visível apenas para usuário logado) -->
+    <section id="secao-formulario" class="card" hidden>
       <h2 id="titulo-formulario">Cadastrar Novo Veículo</h2>
-      <div id="mensagem-erro" class="erro" hidden></div>
-      <div id="mensagem-sucesso" class="sucesso" hidden></div>
 
       <form id="form-veiculo">
         <input type="hidden" id="veiculo-id">
@@ -75,7 +126,7 @@
       </form>
     </section>
 
-    <!-- Listagem e Filtros -->
+    <!-- Listagem e Filtros (visível para qualquer pessoa) -->
     <section class="card">
       <div class="cabecalho-lista">
         <h2>Veículos Cadastrados</h2>
@@ -108,7 +159,7 @@
               <th>Cor</th>
               <th>Revisão</th>
               <th>Cliente</th>
-              <th>Ações</th>
+              <th id="th-acoes" hidden>Ações</th>
             </tr>
           </thead>
           <tbody id="lista-veiculos"></tbody>
