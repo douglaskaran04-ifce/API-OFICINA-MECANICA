@@ -29,6 +29,14 @@ db.exec(`
     cliente_id INTEGER NOT NULL,
     FOREIGN KEY (cliente_id) REFERENCES clientes(id)
   );
+
+  CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    senha_hash TEXT NOT NULL,
+    papel TEXT NOT NULL DEFAULT 'user'
+      CHECK (papel IN ('user', 'admin'))
+  );
 `);
 
 // Clientes iniciais (inseridos apenas se ainda não existirem)
